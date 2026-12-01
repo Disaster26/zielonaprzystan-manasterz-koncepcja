@@ -1,15 +1,10 @@
 (function () {
-  var nag = document.getElementById('nag');
-  var burger = document.getElementById('burger');
-  var menu = document.getElementById('menu');
-  var mob = document.getElementById('mob');
-  var heroCta = document.getElementById('heroCta');
-  var rok = document.getElementById('rok');
-  if (rok) rok.textContent = new Date().getFullYear();
+  var d = document;
+  var nag = d.getElementById('nag'), burger = d.getElementById('burger'), menu = d.getElementById('menu'), mob = d.getElementById('mob');
+  var rok = d.getElementById('rok'); if (rok) rok.textContent = new Date().getFullYear();
 
-  function onScroll() { nag.classList.toggle('pelny', window.scrollY > 40); }
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  function onScroll() { if (!nag.classList.contains('staly')) nag.classList.toggle('pelny', window.scrollY > 40); }
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
 
   function zamknij() { menu.classList.remove('otw'); nag.classList.remove('menu-otw'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Otwórz menu'); }
   burger.addEventListener('click', function () {
@@ -18,124 +13,95 @@
     burger.setAttribute('aria-expanded', otw ? 'true' : 'false');
     burger.setAttribute('aria-label', otw ? 'Zamknij menu' : 'Otwórz menu');
   });
-  menu.addEventListener('click', function (e) { if (e.target.closest('a')) zamknij(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') zamknij(); });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape') zamknij(); });
 
-  // aktywna pozycja menu = bieżąca sekcja
-  var linki = [].slice.call(menu.querySelectorAll('a[href^="#"]'));
-  var sekcje = linki.map(function (a) { return document.querySelector(a.getAttribute('href')); });
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (wpisy) {
-      wpisy.forEach(function (w) {
-        if (w.isIntersecting) {
-          linki.forEach(function (a) { a.classList.toggle('akt', a.getAttribute('href') === '#' + w.target.id); });
-        }
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    sekcje.forEach(function (s) { if (s) io.observe(s); });
-    var hero = document.getElementById('top');
-    new IntersectionObserver(function (w) {
-      if (w[0].target === hero && w[0].isIntersecting) linki.forEach(function (a) { a.classList.remove('akt'); });
-    }, { rootMargin: '-45% 0px -50% 0px' }).observe(hero);
+  // dolny pasek na telefonie po minięciu pierwszego ekranu
+  function mobStan() { var w = window.scrollY > window.innerHeight * 0.75; mob.classList.toggle('widac', w); d.body.classList.toggle('mob-on', w); }
+  window.addEventListener('scroll', function () { window.requestAnimationFrame(mobStan); }, { passive: true }); mobStan();
 
-    // dolny pasek na telefonie dopiero po minięciu przycisku z pierwszego ekranu
-    new IntersectionObserver(function (w) {
-      var widac = !w[0].isIntersecting && w[0].boundingClientRect.top < 0;
-      mob.classList.toggle('widac', widac);
-      document.body.classList.toggle('mob-on', widac);
-    }).observe(heroCta);
-  }
-
-  // przeciąganie myszą + strzałki + licznik
   function przeciagaj(tor) {
     var start = null, sx = 0, moved = false;
-    tor.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      start = e.clientX; sx = tor.scrollLeft; moved = false;
-    });
-    window.addEventListener('pointermove', function (e) {
-      if (start === null) return;
-      var dx = e.clientX - start;
-      if (Math.abs(dx) > 4) { moved = true; tor.classList.add('ciag'); }
-      tor.scrollLeft = sx - dx;
-    });
+    tor.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button !== 0) return; start = e.clientX; sx = tor.scrollLeft; moved = false; });
+    window.addEventListener('pointermove', function (e) { if (start === null) return; var dx = e.clientX - start; if (Math.abs(dx) > 4) { moved = true; tor.classList.add('ciag'); } tor.scrollLeft = sx - dx; });
     window.addEventListener('pointerup', function () {
-      if (start === null) return;
-      start = null;
-      if (!moved) return;
-      tor.classList.remove('ciag');
+      if (start === null) return; start = null; if (!moved) return; tor.classList.remove('ciag');
       var krok = tor.firstElementChild ? tor.firstElementChild.getBoundingClientRect().width : tor.clientWidth;
       var gap = parseFloat(getComputedStyle(tor).columnGap) || 0;
-      var i = Math.round(tor.scrollLeft / (krok + gap));
-      tor.scrollTo({ left: i * (krok + gap), behavior: 'smooth' });
+      tor.scrollTo({ left: Math.round(tor.scrollLeft / (krok + gap)) * (krok + gap), behavior: 'smooth' });
     });
     tor.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   }
 
-  [].forEach.call(document.querySelectorAll('[data-kar]'), function (k) {
-    var tor = k.querySelector('.kar-tor');
-    var licz = k.querySelector('.kar-licz b');
-    var p = k.querySelector('.kar-p'), n = k.querySelector('.kar-n');
-    var ile = tor.children.length;
-    function idx() { return Math.round(tor.scrollLeft / Math.max(1, tor.clientWidth)); }
-    function odswiez() {
-      var i = idx();
-      licz.textContent = Math.min(ile, i + 1);
-      p.disabled = i <= 0; n.disabled = i >= ile - 1;
-    }
+  [].forEach.call(d.querySelectorAll('[data-kar]'), function (k) {
+    var tor = k.querySelector('.kar-tor'), licz = k.querySelector('.kar-licz b'), p = k.querySelector('.kar-p'), n = k.querySelector('.kar-n'), ile = tor.children.length;
+    function odswiez() { var i = Math.round(tor.scrollLeft / Math.max(1, tor.clientWidth)); licz.textContent = Math.min(ile, i + 1); p.disabled = i <= 0; n.disabled = i >= ile - 1; }
     p.addEventListener('click', function () { tor.scrollBy({ left: -tor.clientWidth, behavior: 'smooth' }); });
     n.addEventListener('click', function () { tor.scrollBy({ left: tor.clientWidth, behavior: 'smooth' }); });
-    tor.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { e.preventDefault(); n.click(); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); p.click(); }
-    });
+    tor.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); n.click(); } if (e.key === 'ArrowLeft') { e.preventDefault(); p.click(); } });
     tor.addEventListener('scroll', function () { window.requestAnimationFrame(odswiez); }, { passive: true });
-    przeciagaj(tor);
-    odswiez();
+    przeciagaj(tor); odswiez();
   });
 
-  // pas "na terenie ośrodka"
-  var pas = document.getElementById('teren');
+  var pas = d.getElementById('teren');
   if (pas) {
     przeciagaj(pas);
-    var bt = document.querySelectorAll('[data-pas]');
-    function stan() {
-      bt[0].disabled = pas.scrollLeft < 4;
-      bt[1].disabled = pas.scrollLeft + pas.clientWidth >= pas.scrollWidth - 4;
-    }
-    [].forEach.call(bt, function (b) {
-      b.addEventListener('click', function () { pas.scrollBy({ left: +b.dataset.pas * pas.clientWidth * 0.75, behavior: 'smooth' }); });
-    });
-    pas.addEventListener('scroll', function () { window.requestAnimationFrame(stan); }, { passive: true });
-    stan();
+    var bt = d.querySelectorAll('[data-pas]');
+    function stan() { bt[0].disabled = pas.scrollLeft < 4; bt[1].disabled = pas.scrollLeft + pas.clientWidth >= pas.scrollWidth - 4; }
+    [].forEach.call(bt, function (b) { b.addEventListener('click', function () { pas.scrollBy({ left: +b.dataset.pas * pas.clientWidth * 0.75, behavior: 'smooth' }); }); });
+    pas.addEventListener('scroll', function () { window.requestAnimationFrame(stan); }, { passive: true }); stan();
   }
 
   // zakładki galerii
-  var tabs = [].slice.call(document.querySelectorAll('.gal-tabs [role="tab"]'));
+  var tabs = [].slice.call(d.querySelectorAll('.gal-tabs [role="tab"]'));
   tabs.forEach(function (t) {
     t.addEventListener('click', function () {
-      tabs.forEach(function (x) {
-        var on = x === t;
-        x.setAttribute('aria-selected', on ? 'true' : 'false');
-        document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
-      });
-      var tor = document.getElementById(t.getAttribute('aria-controls')).querySelector('.kar-tor');
-      tor.scrollLeft = 0; tor.dispatchEvent(new Event('scroll'));
+      tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on ? 'true' : 'false'); d.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
     });
   });
 
-  // baner zgód: pokazuje się po pierwszym przewinięciu, wybór zapamiętany
-  var cookie = document.getElementById('cookie');
-  var zapisane = null;
-  try { zapisane = localStorage.getItem('zp-zgoda'); } catch (e) {}
-  if (!zapisane && cookie) {
-    var pokaz = function () { if (window.scrollY > 200) { cookie.hidden = false; window.removeEventListener('scroll', pokaz); } };
-    window.addEventListener('scroll', pokaz, { passive: true });
+  // powiększanie zdjęć (galeria w obrębie jednej grupy)
+  var lb = d.getElementById('lb');
+  if (lb) {
+    var img = lb.querySelector('img'), opis = lb.querySelector('.lb-l'), lista = [], i = 0, ost = null;
+    function pokaz(k) { i = (k + lista.length) % lista.length; var a = lista[i]; img.src = a.getAttribute('href'); img.alt = a.querySelector('img').alt; opis.textContent = a.querySelector('img').alt + '  ' + (i + 1) + ' / ' + lista.length; }
+    d.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-lb]'); if (!a) return;
+      e.preventDefault(); ost = a; lista = [].slice.call(d.querySelectorAll('a[data-lb="' + a.dataset.lb + '"]'));
+      pokaz(lista.indexOf(a)); lb.hidden = false; d.body.style.overflow = 'hidden'; lb.querySelector('.lb-x').focus();
+    });
+    function zamk() { lb.hidden = true; d.body.style.overflow = ''; if (ost) ost.focus(); }
+    lb.querySelector('.lb-x').addEventListener('click', zamk);
+    lb.querySelector('.lb-p').addEventListener('click', function () { pokaz(i - 1); });
+    lb.querySelector('.lb-n').addEventListener('click', function () { pokaz(i + 1); });
+    lb.addEventListener('click', function (e) { if (e.target === lb) zamk(); });
+    d.addEventListener('keydown', function (e) { if (lb.hidden) return; if (e.key === 'Escape') zamk(); if (e.key === 'ArrowLeft') pokaz(i - 1); if (e.key === 'ArrowRight') pokaz(i + 1); });
+    var tx = null;
+    lb.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) pokaz(i + (dx < 0 ? 1 : -1)); tx = null; });
+  }
+
+  // formularz w podglądzie nie wysyła wiadomości
+  var form = d.getElementById('form');
+  if (form) form.addEventListener('submit', function (e) { e.preventDefault(); var inf = form.querySelector('.form-info'); inf.textContent = 'Formularz zostanie podłączony do skrzynki biuro@zielonaprzystan.net po uruchomieniu strony. Do tego czasu prosimy o telefon: 531 334 576 albo e-mail.'; inf.hidden = false; });
+
+  // mapa Google po zgodzie
+  var zgoda = null; try { zgoda = localStorage.getItem('zp-zgoda'); } catch (e) {}
+  function mapa() {
+    var m = d.querySelector('.mapa[data-src]'); if (!m) return;
+    var f = d.createElement('iframe'); f.src = m.dataset.src; f.title = 'Mapa dojazdu do Zielonej Przystani'; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
+    var z = m.querySelector('.mapa-z'); if (z) z.remove(); m.appendChild(f); m.removeAttribute('data-src');
+  }
+  if (zgoda === 'all') mapa();
+  [].forEach.call(d.querySelectorAll('[data-mapa]'), function (b) { b.addEventListener('click', mapa); });
+
+  var cookie = d.getElementById('cookie');
+  if (!zgoda && cookie) {
+    var pokazC = function () { if (window.scrollY > 150) { cookie.hidden = false; window.removeEventListener('scroll', pokazC); } };
+    window.addEventListener('scroll', pokazC, { passive: true });
     cookie.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-c]');
-      if (!b) return;
+      var b = e.target.closest('[data-c]'); if (!b) return;
       try { localStorage.setItem('zp-zgoda', b.dataset.c); } catch (er) {}
-      cookie.hidden = true;
+      cookie.hidden = true; if (b.dataset.c === 'all') mapa();
     });
   }
 })();
