@@ -6,7 +6,7 @@
 @font-face{font-family:"ZPLogo";src:url(fonts/logo.woff2) format("woff2");font-weight:500;font-display:block;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F}
 
 :root{
-  --ziel:#2D8200;      /* zieleń marki (z #40A800 / #0EB425 obecnej strony), biały tekst AA */
+  --ziel:#277200;      /* zieleń marki (z #40A800 / #0EB425 obecnej strony), biały tekst AA */
   --ziel-j:#40A800;    /* zieleń paska obecnej strony */
   --rzeka:#0D3A22;     /* ciemna zieleń rzeki */
   --nurt:#1B6E9A;      /* błękit drugiego nurtu */
@@ -32,7 +32,7 @@ p{margin:0 0 1em}
 
 /* przyciski: prostokąt z lekkim zaokrągleniem, nie pigułka */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border:2px solid var(--ziel);border-radius:var(--r);background:var(--ziel);color:#fff;font:600 16px/1.2 "Instrument Sans",sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
-.btn:hover{background:#246A00;border-color:#246A00}
+.btn:hover{background:#1F5C00;border-color:#1F5C00}
 .btn-o{background:transparent;color:var(--ziel)}
 .btn-o:hover{background:var(--ziel);color:#fff}
 
@@ -65,8 +65,8 @@ p{margin:0 0 1em}
 .hero-adr{margin:0 0 14px;font-size:17px;font-weight:500;opacity:.95}
 .hero h1{font-size:clamp(46px,5.4vw,92px);line-height:1.02;margin:0 0 22px;font-weight:500;text-shadow:0 1px 18px rgba(0,0,0,.25)}
 .hero-lead{font-size:clamp(18px,1.35vw,21px);line-height:1.5;margin:0 0 32px;max-width:600px}
-.btn-hero{min-height:56px;padding:0 32px;font-size:17px;background:var(--ziel-j);border-color:var(--ziel-j);color:#fff}
-.btn-hero:hover{background:var(--ziel);border-color:var(--ziel)}
+.btn-hero{min-height:56px;padding:0 32px;font-size:17px;background:var(--ziel);border-color:var(--ziel);color:#fff}
+.btn-hero:hover{background:#1F5C00;border-color:#1F5C00}
 .brzeg{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(44px,6vw,80px);display:block}
 .brzeg-z{fill:#fff}
 .brzeg .n1,.brzeg .n2{fill:none;stroke-width:2.2;vector-effect:non-scaling-stroke}
@@ -147,7 +147,7 @@ p{margin:0 0 1em}
 .przyj-l div:last-child{border-bottom:1px solid rgba(255,255,255,.2)}
 .przyj-l dt{font-family:"Newsreader",Georgia,serif;font-size:24px;line-height:1.2}
 .przyj-l dd{margin:2px 0 0;color:rgba(255,255,255,.8)}
-.btn-j{background:var(--ziel-j);border-color:var(--ziel-j)}
+.btn-j{background:var(--ziel);border-color:var(--ziel)}
 .btn-j:hover{background:#fff;border-color:#fff;color:var(--rzeka)}
 .przyj-m{margin:16px 0 0;color:rgba(255,255,255,.8)}
 .przyj-m a{color:#fff;font-weight:600}
