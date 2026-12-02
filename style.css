@@ -391,3 +391,8 @@ p{margin:0 0 1em}
   .cennik td[data-l]::before{content:attr(data-l) ": ";font-weight:600;color:var(--tekst)}
   .pod-b .btn{flex:1 1 100%}
 }
+
+/* formularz: pole-pułapka i komunikaty */
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-info.blad{color:#B3261E}
+.form-info.ok{color:#14663A}

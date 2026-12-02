@@ -80,9 +80,24 @@
     lb.addEventListener('touchend', function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) pokaz(i + (dx < 0 ? 1 : -1)); tx = null; });
   }
 
-  // formularz w podglądzie nie wysyła wiadomości
+  // formularz: wysyłka do formularz.php (na serwerze strony); w podglądzie bez PHP komunikat zastępczy
+  var TF = ['Formularz zacznie wysyłać wiadomości po uruchomieniu strony na zielonaprzystan.net. Do tego czasu prosimy o telefon: 531 334 576 albo e-mail: biuro@zielonaprzystan.net.', 'Prosimy uzupełnić pola oznaczone gwiazdką i zaznaczyć zgodę.', 'Wysyłanie...'];
   var form = d.getElementById('form');
-  if (form) form.addEventListener('submit', function (e) { e.preventDefault(); var inf = form.querySelector('.form-info'); inf.textContent = 'Formularz zostanie podłączony do skrzynki biuro@zielonaprzystan.net po uruchomieniu strony. Do tego czasu prosimy o telefon: 531 334 576 albo e-mail.'; inf.hidden = false; });
+  if (form) {
+    var ts = form.querySelector('[name="ts"]'); if (ts) ts.value = Date.now();
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inf = form.querySelector('.form-info'), btn = form.querySelector('[type="submit"]');
+      function info(t, k) { inf.textContent = t; inf.className = 'form-info ' + (k || ''); inf.hidden = false; }
+      if (!form.checkValidity()) { info(TF[1], 'blad'); var zle = form.querySelector(':invalid'); if (zle) zle.focus(); return; }
+      btn.disabled = true; info(TF[2], '');
+      fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { info(j.msg, j.ok ? 'ok' : 'blad'); if (j.ok) { form.reset(); if (ts) ts.value = Date.now(); } })
+        .catch(function () { info(TF[0], 'blad'); })
+        .then(function () { btn.disabled = false; });
+    });
+  }
 
   // mapa Google po zgodzie
   var zgoda = null; try { zgoda = localStorage.getItem('zp-zgoda'); } catch (e) {}

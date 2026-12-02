@@ -52,7 +52,7 @@
     <p>Wolne terminy noclegów od razu sprawdzisz w systemie rezerwacji. O salę i przyjęcia najlepiej zapytać e-mailem albo przez formularz.</p>
     <div class="kontakt-b"><a class="btn" href="https://roomadmin.pl/widget/reservation-v2/start?fh=60d005a74fa5ebe5970a8c49ee8bb082e8fafc29&amp;style=%7B%22color_accent%22%3A%22%232D8200%22%2C%22color_bg%22%3A%22%23FFFFFF%22%7D" target="_blank" rel="noopener">Rezerwacja online</a><a class="btn btn-o" href="https://www.google.com/maps/dir/?api=1&amp;destination=Manasterz%2056%2C%2037-522%20Manasterz" target="_blank" rel="noopener">Wyznacz trasę</a></div>
   </div>
-  <form class="form szara" id="form" action="#" method="post" novalidate style="background:var(--szary)">
+  <form class="form szara" id="form" action="formularz.php" method="post" novalidate style="background:var(--szary)">
     <h2 style="font-size:clamp(28px,2.4vw,38px)">Zapytaj o pobyt lub przyjęcie</h2>
     <div class="pola">
       <div class="pole"><label for="f1">Imię i nazwisko *</label><input id="f1" name="imie" autocomplete="name" required></div>
@@ -62,7 +62,9 @@
       <div class="pole"><label for="f5">Termin i liczba osób</label><input id="f5" name="termin" placeholder="np. 12-14.06, 8 osób"></div>
       <div class="pole cala"><label for="f6">Wiadomość *</label><textarea id="f6" name="tresc" required></textarea></div>
     </div>
-    <label class="zgoda"><input type="checkbox" name="zgoda" required><span>Wyrażam zgodę na przetwarzanie moich danych w celu odpowiedzi na zapytanie. Szczegóły w <a href="polityka-prywatnosci.html">polityce prywatności</a>.</span></label>
+    <div class="hp" aria-hidden="true"><label for="fhp">www</label><input id="fhp" name="www" tabindex="-1" autocomplete="off"></div>
+    <input type="hidden" name="ts" value="">
+    <label class="zgoda"><input type="checkbox" name="zgoda" value="1" required><span>Wyrażam zgodę na przetwarzanie moich danych w celu odpowiedzi na zapytanie. Szczegóły w <a href="polityka-prywatnosci.html">polityce prywatności</a>.</span></label>
     <button class="btn" type="submit">Wyślij zapytanie</button>
     <p class="form-info" role="status" hidden></p>
   </form>
